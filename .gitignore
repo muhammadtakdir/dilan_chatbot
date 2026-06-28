@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Environment variables
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# WhatsApp Session Data (SANGAT PENTING: Jangan hapus ini agar sesi login tidak tersebar)
+baileys_auth_info/
+.wwebjs_auth/
+.wwebjs_cache/
+
+# Database & Uploaded Documents
+documents/
+*.sqlite
+*.sqlite3
+*.db
+bot_database.sqlite
+
+# Google Cloud Credentials
+application_default_credential.json
+application_default_credentials.json
+client_credentials.json
+*.json.key
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS Generated Files
+.DS_Store
+Thumbs.db

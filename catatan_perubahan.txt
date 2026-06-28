@@ -1,0 +1,80 @@
+CATATAN PERUBAHAN TERAKHIR - SMART WHATSAPP BOT RAG
+Tanggal: 18 Mei 2026
+
+1. PERBAIKAN SESI & BROWSER (WHATSAPP-WEB.JS)
+   - Memperbaiki error EBUSY (resource busy) dengan menghapus folder .wwebjs_auth jika terjadi kegagalan sesi.
+   - Mengalihkan penggunaan browser dari Puppeteer internal ke Chrome sistem yang stabil.
+   - Mengaktifkan mode headless=true untuk jalankan di terminal tanpa GUI.
+
+2. INTEGRASI DUAL-AI (GROQ + GEMINI)
+   - Utama (Chatting): Menggunakan Groq (Llama 3.3 70B) untuk respon super cepat.
+   - Backup (Chatting): Otomatis beralih ke Gemini 2.0 Flash Lite jika Groq limit.
+   - Spesialis (OCR): Menggunakan Gemini Native PDF Support untuk PDF Scan.
+
+3. OPTIMASI OCR & INGESTI DOKUMEN
+   - Menambahkan sistem "Smart Retry": Menunggu 30 detik jika terkena Rate Limit Gemini.
+   - Fallback model berganda (Flash Lite -> Flash -> Pro) untuk memastikan OCR berhasil.
+   - Peningkatan ukuran chunk menjadi 1500 karakter untuk analisis AI lebih mendalam.
+
+4. FITUR DASHBOARD & INPUT MULTI-MODE
+   - Menambahkan tab "Input Teks": Bisa copy-paste langsung isi file .txt atau .json.
+   - Menambahkan tab "Input URL": Bisa memasukkan link website, sistem akan melakukan scraping teks secara otomatis.
+   - Menambahkan kategori baru: 'POTENSI' (Potensi Daerah) dan 'LAINNYA'.
+
+5. LOGIKA GRUP & ANALISIS
+   - Bot merespon di grup jika di-tag atau ada pertanyaan yang relevan dengan data (Proactive Matching).
+   - Update System Prompt: AI mampu melakukan analisis strategis berdasarkan data potensi daerah.
+
+6. TEKNIS & KEAMANAN
+   - Membersihkan package dengan celah keamanan (vulnerabilities).
+   - Mengoptimalkan Fuse.js threshold (0.6) untuk pencarian yang lebih fleksibel.
+
+=== UPDATE BESAR (JUNI 2026) ===
+
+7. MIGRASI CORE WHATSAPP KE BAILEYS
+   - Mengganti whatsapp-web.js (Puppeteer/Chromium) yang memakan RAM besar menjadi @whiskeysockets/baileys (WebSockets murni).
+   - Efisiensi RAM dari ratusan MB menjadi hanya sekitar ~20-50MB.
+
+8. INTEGRASI TRIPLE-AI ENGINE
+   - Menambahkan DeepSeek (deepseek-v4-pro) sebagai lapis ketiga (Tertiary Fallback).
+   - Urutan AI: Groq (Llama 3.3) -> Gemini (Flash) -> DeepSeek.
+   - Smart Error Handling: Jika semua limit habis, Admin mendapat laporan teknis, sedangkan pengguna biasa mendapat balasan ramah.
+
+9. FITUR ADMIN & INGESTI VIA WHATSAPP (RAG ON-THE-GO)
+   - Admin (terdaftar di .env) dapat menyumbang data Knowledge Base langsung dari chat WhatsApp.
+   - Command Teks: `#tambah-teks <Kategori> <Judul> | <Isi Teks>`
+   - Command Dokumen: Upload PDF dengan caption `#tambah <Kategori> <Judul>`
+   - Fitur Deduplikasi: Jika Judul sama/mirip, bot akan otomatis menggabungkan isinya dengan data lama.
+   - Auto-Cleanup: Otomatis menghapus file fisik PDF setelah teks masuk ke database SQLite agar server Armbian tidak penuh.
+
+10. SERVER HEARTBEAT & MONITORING
+    - Bot memantau performa hardware Armbian secara real-time.
+    - Mengirim pesan "Server Heartbeat" otomatis ke nomor WA semua Admin setiap jam 08:00 pagi.
+    - Laporan berisi: Uptime Server, Sisa RAM, dan CPU Load. Akan memberi peringatan ⚠️ jika beban server tinggi.
+
+11. UPGRADE DASHBOARD & REMOTE CONTROL
+    - Menambahkan fitur QR Code Streaming (SSE) langsung di layar Web Dashboard.
+    - Menambahkan fitur "Putus Tautan" (Remote Logout) dari Dashboard.
+    - Menerapkan Graceful Disconnect: Saat putus tautan, bot memaksa hapus sesi dan re-start (PM2) sehingga QR Code baru langsung muncul mulus tanpa menyentuh terminal server.
+    - Menampilkan informasi "Pengunggah" di Dashboard untuk melihat nomor WhatsApp Admin penyumbang data.
+
+12. GOOGLE DRIVE INTEGRATION & DATA GOVERNANCE (AUTO-UPLOAD, AUTO-CLEANUP, AUTO-DELETE)
+    - Setiap file PDF yang diunggah akan otomatis di-upload ke Google Drive.
+    - Bot akan menghasilkan link publik GDrive dan menyisipkannya sebagai `[Tautan Referensi]` untuk digunakan oleh AI saat merespon.
+    - Jika upload ke GDrive berhasil, bot akan langsung menghapus file fisik di server (Armbian) untuk menghemat 100% kapasitas penyimpanan dokumen.
+    - **Synchronized Deletion**: Apabila Admin menekan tombol Hapus Dokumen di Web Dashboard, bot akan dengan cerdas memanggil API GDrive untuk menghapus file PDF aslinya dari cloud Google, atau menghapus file fisik lokalnya jika GDrive tidak aktif, memastikan 0% sampah (junk files).
+    - Menggunakan standar keamanan tinggi Google Application Default Credentials (ADC) tanpa mengekspos file JSON kredensial secara eksplisit. Kredensial bisa di-generate via gcloud CLI di Windows/lokal lalu disalin ke server.
+
+13. ARSITEKTUR AI DINAMIS (PROVIDER-AGNOSTIC)
+    - Konfigurasi AI tidak lagi terkunci secara statis (Groq -> Gemini -> DeepSeek).
+    - Membaca konfigurasi hierarki `AI_N_TYPE`, `AI_N_URL`, `AI_N_KEY` secara tak terbatas dari `.env`.
+    - Mendukung integrasi dengan model API pihak ketiga apa pun yang kompatibel dengan standar OpenAI (seperti OpenRouter, TogetherAI, dll) maupun Google Generative AI.
+    - Menyediakan dukungan Custom Base URL secara independen untuk setiap provider.
+    - Tetap mendukung konfigurasi lawas (Fallback Legacy mode) agar kompatibel dengan versi sebelumnya.
+
+14. SISTEM CUSTOMER SERVICE (CS) & PEMULIHAN SESI (AUTO-RECOVERY)
+    - **Eskalasi CS**: Jika kuota seluruh API AI habis, bot akan langsung meneruskan pertanyaan pengguna ke WhatsApp Admin.
+    - Pengguna juga dapat meminta bantuan admin secara eksplisit melalui kata kunci natural (contoh: "teruskan pesan").
+    - **Perintah `#balas`**: Admin dapat membalas pesan pengguna langsung dari chat WhatsApp (contoh: `#balas 628xxx Halo...`), lengkap dengan inisial nama Admin.
+    - **Perbaikan Jaringan Baileys**: Menambahkan deteksi otomatis untuk pesan error `Stream Errored (conflict)` atau 401/403. Sesi kriptografi yang rusak/konflik akan dihapus secara cerdas tanpa menyebabkan *looping error*, sehingga QR Code baru siap di-scan di Dashboard.
+    - **Resolusi ID `@lid`**: Menambahkan parser untuk mengenali dan menangani Admin atau Pengguna yang ID WhatsApp-nya terbaca sebagai *Linked Device ID* (bukan format standar).
