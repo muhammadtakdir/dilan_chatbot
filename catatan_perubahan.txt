@@ -78,3 +78,12 @@ Tanggal: 18 Mei 2026
     - **Perintah `#balas`**: Admin dapat membalas pesan pengguna langsung dari chat WhatsApp (contoh: `#balas 628xxx Halo...`), lengkap dengan inisial nama Admin.
     - **Perbaikan Jaringan Baileys**: Menambahkan deteksi otomatis untuk pesan error `Stream Errored (conflict)` atau 401/403. Sesi kriptografi yang rusak/konflik akan dihapus secara cerdas tanpa menyebabkan *looping error*, sehingga QR Code baru siap di-scan di Dashboard.
     - **Resolusi ID `@lid`**: Menambahkan parser untuk mengenali dan menangani Admin atau Pengguna yang ID WhatsApp-nya terbaca sebagai *Linked Device ID* (bukan format standar).
+
+15. SISTEM ANTI-HOAX BERLAPIS & PENGGUNAAN API GOOGLE
+    - Logika CekFakta dirombak menjadi metode 3 tahap: (1) Google Fact Check Tools API, (2) NLP Analysis AI (Gaya bahasa & Sentimen), (3) Credibility Scoring.
+    - Pemicu otomatis dari user lewat keyword: "cek fakta", "cek hoax", "cek hoaks", atau "benar atau salah".
+    - Autentikasi Google Drive ditingkatkan dengan mendukung Application Default Credentials (gcloud) maupun file OAuth2/Service Account yang otomatis divalidasi.
+
+16. OPTIMASI PERILAKU BOT DI GRUP WA
+    - Bot didisiplinkan agar tidak membalas pesan grup secara proaktif (sok tahu).
+    - Bot di dalam grup hanya akan merespons apabila pengguna me-mention/tag bot secara eksplisit (@Bot).

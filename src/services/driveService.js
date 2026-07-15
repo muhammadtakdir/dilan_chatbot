@@ -2,29 +2,57 @@ const { google } = require('googleapis');
 const fs = require('fs');
 const path = require('path');
 
+async function getDriveAuth() {
+    const authOptions = {
+        scopes: ['https://www.googleapis.com/auth/drive.file', 'https://www.googleapis.com/auth/drive'],
+    };
+
+    const tokenPath = path.join(__dirname, '../../token.json');
+    const clientCredsPath = path.join(__dirname, '../../client_credentials.json');
+    
+    if (fs.existsSync(tokenPath) && fs.existsSync(clientCredsPath)) {
+        console.log("Menggunakan OAuth2 Client ID (token.json)...");
+        const credentials = JSON.parse(fs.readFileSync(clientCredsPath));
+        const {client_secret, client_id, redirect_uris} = credentials.installed || credentials.web;
+        const auth = new google.auth.OAuth2(client_id, client_secret, redirect_uris && redirect_uris.length > 0 ? redirect_uris[0] : 'urn:ietf:wg:oauth:2.0:oob');
+        
+        const token = JSON.parse(fs.readFileSync(tokenPath));
+        auth.setCredentials(token);
+        return auth;
+    }
+
+    const possibleKeys = [
+        '../../google-credentials.json',
+        '../../application_default_credentials.json'
+    ];
+    
+    let foundKey = false;
+    for (const key of possibleKeys) {
+        const keyPath = path.join(__dirname, key);
+        if (fs.existsSync(keyPath)) {
+            console.log(`Menggunakan kredensial lokal: ${key}`);
+            if (key.includes('application_default_credentials')) {
+                process.env.GOOGLE_APPLICATION_CREDENTIALS = keyPath;
+            } else {
+                authOptions.keyFile = keyPath;
+            }
+            foundKey = true;
+            break;
+        }
+    }
+    
+    if (!foundKey) {
+        console.log(`Menggunakan sistem kredensial bawaan Google...`);
+    }
+
+    const auth = new google.auth.GoogleAuth(authOptions);
+    await auth.getClient();
+    return auth;
+}
+
 async function uploadToGoogleDrive(filePath, mimeType = 'application/pdf') {
     try {
-        const authOptions = {
-            scopes: ['https://www.googleapis.com/auth/drive.file', 'https://www.googleapis.com/auth/drive'],
-        };
-
-        // Mendukung file JSON jika ada, namun akan beralih ke ADC (gcloud) jika tidak ada
-        const keyPath = path.join(__dirname, '../../google-credentials.json');
-        if (fs.existsSync(keyPath)) {
-            authOptions.keyFile = keyPath;
-        } else {
-            console.log(`Menggunakan Application Default Credentials (gcloud CLI) untuk mengunggah ${path.basename(filePath)}...`);
-        }
-
-        const auth = new google.auth.GoogleAuth(authOptions);
-
-        // Validasi apakah sesi gcloud atau file JSON valid
-        try {
-            await auth.getClient();
-        } catch (authErr) {
-            console.warn("⚠️ Otentikasi Google Drive gagal! Pastikan Anda sudah menjalankan 'gcloud auth application-default login'. Bot beralih ke memori lokal.");
-            return null;
-        }
+        const auth = await getDriveAuth();
 
         const drive = google.drive({ version: 'v3', auth });
         const fileName = path.basename(filePath);
@@ -72,21 +100,7 @@ async function uploadToGoogleDrive(filePath, mimeType = 'application/pdf') {
 
 async function deleteFromGoogleDrive(fileId) {
     try {
-        const authOptions = {
-            scopes: ['https://www.googleapis.com/auth/drive.file', 'https://www.googleapis.com/auth/drive'],
-        };
-        const keyPath = path.join(__dirname, '../../google-credentials.json');
-        if (fs.existsSync(keyPath)) {
-            authOptions.keyFile = keyPath;
-        }
-
-        const auth = new google.auth.GoogleAuth(authOptions);
-        
-        try {
-            await auth.getClient();
-        } catch (authErr) {
-            return false;
-        }
+        const auth = await getDriveAuth();
 
         const drive = google.drive({ version: 'v3', auth });
         console.log(`Menghapus file dari Google Drive (ID: ${fileId})...`);

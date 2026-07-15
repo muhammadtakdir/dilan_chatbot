@@ -159,28 +159,9 @@ async function handleMessage(sock, msg) {
         const mentionedJidList = msg.message?.extendedTextMessage?.contextInfo?.mentionedJid || [];
         const botMentioned = mentionedJidList.includes(botNumber);
         
-        // 1. Jika di-mention, WAJIB respon
+        // Hanya respon jika di-mention
         if (botMentioned) {
             shouldRespond = true;
-        } else {
-            // 2. Proaktif Logic (Tanpa Tag)
-            // Hanya respon jika pesan > 15 karakter (hindari typo/kata pendek)
-            if (messageContent.length > 15) {
-                const contextResults = searchDocuments(messageContent);
-                
-                // Cek tingkat relevansi.
-                // Fuse.js score: 0 = match sempurna, 1 = tidak cocok sama sekali.
-                // Kita hanya respon di grup jika ada hasil dengan score < 0.4 (Sangat Relevan)
-                const highRelevanceMatch = contextResults.some(res => res.score < 0.4);
-                
-                // Strategi: Hanya respon jika ada hasil yang sangat relevan DAN mengandung kata tanya
-                const keywords = ["apa", "bagaimana", "kapan", "dimana", "mana", "jadwal", "kegiatan", "perda", "perbup", "aturan", "regulasi", "info"];
-                const isAsking = keywords.some(k => lowerBody.includes(k));
-
-                if (highRelevanceMatch && isAsking) {
-                    shouldRespond = true;
-                }
-            }
         }
     }
 
@@ -232,7 +213,7 @@ async function handleMessage(sock, msg) {
         }
 
         // 5. Retrieval: Cari konteks (diulang untuk mendapatkan data terbaru)
-        const contextResults = searchDocuments(messageContent);
+        const contextResults = await searchDocuments(messageContent);
         
         // 6. Generation: Panggil AI dengan status Admin
         const aiReply = await generateResponse(messageContent, contextResults, isAdmin);
