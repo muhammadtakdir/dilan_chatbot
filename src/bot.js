@@ -1,4 +1,4 @@
-const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, Browsers } = require('@whiskeysockets/baileys');
+const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, Browsers, fetchLatestBaileysVersion } = require('@whiskeysockets/baileys');
 const { Boom } = require('@hapi/boom');
 const pino = require('pino');
 const qrcode = require('qrcode-terminal');
@@ -46,12 +46,15 @@ function startHeartbeat(sock) {
 
 async function connectToWhatsApp() {
     const { state, saveCreds } = await useMultiFileAuthState('baileys_auth_info');
+    const { version, isLatest } = await fetchLatestBaileysVersion();
+    systemLogger.logInfo(`Menggunakan WA v${version.join('.')}, isLatest: ${isLatest}`);
     
     const sock = makeWASocket({
+        version,
         auth: state,
         printQRInTerminal: false,
         logger: pino({ level: 'silent' }),
-        browser: Browsers.ubuntu('Chrome'), // Menyamarkan sebagai Chrome Ubuntu
+        browser: Browsers.macOS('Desktop'), // Mengubah ke macOS Desktop agar lebih stabil
         syncFullHistory: false // Matikan sync full history untuk hemat RAM
     });
 

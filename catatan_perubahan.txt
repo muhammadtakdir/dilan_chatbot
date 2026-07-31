@@ -87,3 +87,7 @@ Tanggal: 18 Mei 2026
 16. OPTIMASI PERILAKU BOT DI GRUP WA
     - Bot didisiplinkan agar tidak membalas pesan grup secara proaktif (sok tahu).
     - Bot di dalam grup hanya akan merespons apabila pengguna me-mention/tag bot secara eksplisit (@Bot).
+
+17. STABILITAS KONEKSI WHATSAPP (ANTI CONNECTION FAILURE)
+    - Menambahkan `fetchLatestBaileysVersion()` untuk mengunduh nomor versi WhatsApp Web terbaru secara otomatis dari server Meta. Ini mencegah terjadinya *infinite loop "Connection Failure"* saat Meta menonaktifkan versi WA Web lama.
+    - Mengubah penyensoran *browser footprint* bot menjadi `macOS Desktop` untuk meningkatkan kepercayaan server WhatsApp dan mengurangi risiko pemutusan paksa sesi kriptografi.
